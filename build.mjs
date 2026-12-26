@@ -84,7 +84,7 @@ function hero(small){
   <g transform="translate(${small?'136 69':'70 66'}) scale(${small?.82:.91})" font-family="${mono}" font-weight="bold" font-size="8.9" xml:space="preserve" fill="url(#torus)" style="white-space:pre">${frames}</g>`;
   body+=text(28,38,20,teal,'>')+box(42,38,10,2,teal,0,'class="cursor"')+text(63,38,16,blue,'@the23rdtoaster');
   body+=text(x-3,y,small?48:54,ink,'Tejeshwar M',"'Times New Roman',Times,serif",'font-weight="400" letter-spacing="-.8" stroke="#06090c" stroke-width=".35"');
-  body+=text(x,y+34,small?22:23,blue,'AI & Data Science student',serif,'font-style="italic"');
+  body+=text(x,y+34,small?22:23,blue,'AI Systems & Architecture',serif,'font-style="italic"');
   body+=line(x,y+57,right,y+57)+line(x,y+57,x+50,y+57,teal,1.8);
   const rows=[['works in','machine learning · NLP'],['builds','LLM tools · web apps'],['off hours','CTFs · open source'],['works with','Python · C++ · JavaScript']];
   rows.forEach(([k,v],i)=>{
