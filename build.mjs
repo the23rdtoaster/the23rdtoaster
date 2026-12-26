@@ -70,7 +70,7 @@ function torus(t){
   });
 }
 function hero(small){
-  const W=small?540:1000,H=small?605:346, count=small?72:108;
+  const W=small?540:1000,H=small?643:394, count=small?72:108;
   const defs=`<linearGradient id="torus" gradientUnits="userSpaceOnUse" x1="55" y1="24" x2="254" y2="310"><stop stop-color="#cbf4ff"/><stop offset=".33" stop-color="#8cd6ff"/><stop offset=".7" stop-color="#53e2d0"/><stop offset="1" stop-color="#2f94a6"/></linearGradient>
   <radialGradient id="pool"><stop stop-color="#0d3740" stop-opacity=".48"/><stop offset="1" stop-color="#061821" stop-opacity="0"/></radialGradient>`;
   const frames=many(count,i=>`<text class="f" style="animation-delay:${(i*6/count).toFixed(5)}s">${torus(i*tau/count)}</text>\n`);
@@ -79,9 +79,9 @@ function hero(small){
   .f{visibility:hidden;animation:show 6s steps(1,end) infinite}.f:first-child{visibility:visible}
   @keyframes show{0%{visibility:visible}${(100/count).toFixed(6)}%,100%{visibility:hidden}}
   @keyframes blink{0%,60%,100%{opacity:1}75%,90%{opacity:.12}}.cursor{animation:blink 1.6s infinite}`;
-  const x=small?38:468,y=small?366:94, right=W-40;
-  let body=`<ellipse cx="${small?270:216}" cy="${small?168:180}" rx="205" ry="169" fill="url(#pool)"/>
-  <g transform="translate(${small?'136 32':'70 28'}) scale(${small?.82:.91})" font-family="${mono}" font-weight="bold" font-size="8.9" xml:space="preserve" fill="url(#torus)" style="white-space:pre">${frames}</g>`;
+  const x=small?38:468,y=small?404:118, right=W-40;
+  let body=`<ellipse cx="${small?270:216}" cy="${small?205:218}" rx="205" ry="169" fill="url(#pool)"/>
+  <g transform="translate(${small?'136 69':'70 66'}) scale(${small?.82:.91})" font-family="${mono}" font-weight="bold" font-size="8.9" xml:space="preserve" fill="url(#torus)" style="white-space:pre">${frames}</g>`;
   body+=text(28,38,20,teal,'>')+box(42,38,10,2,teal,0,'class="cursor"')+text(63,38,16,blue,'@the23rdtoaster');
   body+=text(x-3,y,small?48:54,ink,'Tejeshwar M',"'Times New Roman',Times,serif",'font-weight="400" letter-spacing="-.8" stroke="#06090c" stroke-width=".35"');
   body+=text(x,y+34,small?22:23,blue,'AI & Data Science student',serif,'font-style="italic"');
@@ -141,7 +141,8 @@ const user='the23rdtoaster';
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const key=d=>d.toISOString().slice(0,7);
 const monthsOf=date=>Array.from({length:12},(_,i)=>key(new Date(Date.UTC(+date.slice(0,4),+date.slice(5,7)-12+i,1))));
-const goals={commits:56,stars:10};
+// These two profile totals are set manually. The monthly series stays live.
+const displayTotals={commits:56,stars:10};
 const languages={md:'Markdown',py:'Python',js:'JavaScript',jsx:'JavaScript',mjs:'JavaScript',ts:'TypeScript',tsx:'TypeScript',css:'CSS',html:'HTML',java:'Java',rs:'Rust',cpp:'C++',c:'C',go:'Go',rb:'Ruby',sh:'Shell',sql:'SQL',vue:'Vue'};
 function aggregate(data){
   const period=monthsOf(data.asOf), counts=period.map(()=>0), days=new Set(),totals={};
@@ -163,23 +164,23 @@ function aggregate(data){
   const bytes=Object.values(totals).reduce((a,b)=>a+b,0);
   const mix=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([lang,n])=>[lang,100*n/bytes]);
   const recent=data.projects.slice().sort((a,b)=>b.push.localeCompare(a.push)).slice(0,5);
-  return {period,counts,days:days.size,active,mix,recent,commits:counts.reduce((a,b)=>a+b,0)};
+  return {period,counts,days:days.size,active,mix,recent};
 }
 function stats(data,m){
-  const {period,counts,days,active,mix,recent,commits}=aggregate(data);
+  const {period,counts,days,active,mix,recent}=aggregate(data);
   const w=m?540:1000, pad=30, h=m?1160:670;
   const defs=`<linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#80d7ff" stop-opacity=".48"/><stop offset="1" stop-color="#14dbc4" stop-opacity=".06"/></linearGradient>`;
   const range=period[0].slice(0,4)===period[11].slice(0,4)?period[11].slice(0,4):months[+period[0].slice(5)-1]+' '+period[0].slice(0,4)+' – '+months[+period[11].slice(5)-1]+' '+period[11].slice(0,4);
   let s=header(pad,40,w-2*pad,'COMMITS',range+'  /  monthly');
-  const nums=[[commits+' / '+goals.commits,'commit goal'],[days,'active days'],[active,'active repos']];
+  const nums=[[displayTotals.commits,'commits'],[days,'active days'],[active,'active repos']];
   if(m){
     nums.forEach(([n,t],i)=>{
       const cx=100+170*i;
-      s+=text(cx,118,i===0?36:44,ink,n,serif,mid)+text(cx,146,17,dim,t,mono,mid);
+      s+=text(cx,118,44,ink,n,serif,mid)+text(cx,146,17,dim,t,mono,mid);
     });
   }else{
-    s+=text(30,133,53,ink,commits,serif)+text(32+String(commits).length*30,133,36,blue,'/ '+goals.commits,serif);
-    s+=text(32,165,17,blue,'commit goal')+box(32,180,165,3,hair)+box(32,180,165*Math.min(1,commits/goals.commits),3,'url(#ice)');
+    s+=text(30,135,56,ink,displayTotals.commits,serif)+text(32,164,17,blue,'commits');
+    s+=line(32,181,195,181);
     s+=text(32,211,16,dim,days+' active days')+text(32,237,16,dim,active+' active repos');
     s+=line(238,84,238,244);
   }
@@ -202,12 +203,11 @@ function stats(data,m){
     if(!m||i%2===0||i===11)s+=text(x,Y+27,m?13:14,dim,months[+period[i].slice(5)-1],mono,mid);
   });
   const span=m?480:439, ty=m?413:310;
-  s+=header(30,ty,span,'LEDGER','public GitHub');
+  s+=header(30,ty,span,'LEDGER','GitHub');
   if(!m)s+=line(500,291,500,592);
-  [[data.stars,'STAR GOAL'],[data.repos,'REPOS'],[data.followers,'FOLLOWERS']].forEach(([v,k],i)=>{
+  [[displayTotals.stars,'STARS'],[data.repos,'REPOS'],[data.followers,'FOLLOWERS']].forEach(([v,k],i)=>{
     const x=30+Math.round(span*.355)*i;
     s+=text(x,ty+77,m?51:48,ink,v,serif)+text(x,ty+103,14,dim,k,mono,'letter-spacing="1.7"');
-    if(i===0)s+=text(x+String(v).length*27+4,ty+77,32,blue,'/ '+goals.stars,serif);
   });
   s+=text(30,ty+142,14,blue,'LANGUAGES · CODE & DOCS',mono,'letter-spacing="1.5"');
   mix.forEach(([k,n],i)=>{
@@ -232,7 +232,7 @@ function stats(data,m){
     s+=text(lx+83,y+21,m?16:14.5,dim,clip(desc,40));
   });
   s+=line(30,h-46,w-30,h-46);
-  s+=text(30,h-18,m?13:14,dim,'Commits on default branches')+text(w-30,h-18,m?13:14,dim,'excluding forks',mono,end);
+  s+=text(30,h-18,m?13:14,dim,'Manual totals · commits and stars')+text(w-30,h-18,m?13:14,dim,m?'Chart excludes forks':'Chart · default branches, excluding forks',mono,end);
   write(m?'activity-mobile':'activity',page(w,h,'Public GitHub activity · '+range,s,'',defs,.1));
 }
 async function query(endpoint){
@@ -255,9 +255,8 @@ async function live(){
   const since=monthsOf(asOf)[0]+'-01T00:00:00Z';
   const profile=await query('/users/'+user);
   const all=(await pages('/users/'+user+'/repos?type=owner')).filter(r=>!r.private&&r.owner.login===user);
-  const data={asOf,repos:all.length,stars:0,followers:profile.followers,projects:[]};
+  const data={asOf,repos:all.length,followers:profile.followers,projects:[]};
   for(const r of all.filter(r=>!r.fork)){
-    data.stars+=r.stargazers_count;
     if(!r.size && !r.language && !r.pushed_at)continue;
     const root='/repos/'+user+'/'+encodeURIComponent(r.name);
     let commits=[];
