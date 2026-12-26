@@ -1,153 +1,274 @@
-import {writeFileSync, mkdirSync} from 'node:fs';
+// Run with Node 22+ from the repository root. No runtime dependencies.
+// node build.mjs --art regenerates the torus and featured projects.
+// node build.mjs --refresh fetches public GitHub data for the activity panels.
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 mkdirSync('assets',{recursive:true});
-const write=(n,s)=>writeFileSync('assets/'+n+'.svg',s+'\n');
-const pi=Math.PI, tau=pi*2, sin=Math.sin, cos=Math.cos;
-let seed=923;
-const rand=()=> (seed=seed*16807%2147483647)/2147483647;
-const range=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const fx=x=>+x.toFixed(3);
-const red='#ff5867', ink='#100e13', white='#fff3e6', pink='#ff98a0', muted='#cbbfc1';
-const mono="Consolas,'Liberation Mono','Courier New',monospace",serif="Georgia,'Times New Roman',serif",sans="Arial,Helvetica,sans-serif";
-const txt=(x,y,s,c,v,font=sans,attrs='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${c}" font-family="${font}" ${attrs}>${v}</text>`;
-const path=(d,stroke,attrs='')=>`<path d="${d}" fill="none" stroke="${stroke}" ${attrs}/>`;
-const circle=(x,y,r,c,attrs='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${attrs}/>`;
-const box=(x,y,w,h,r,c,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${a}/>`;
-const star=(x,y,k,c=red)=>`<path transform="translate(${x} ${y}) scale(${k})" d="M0 -1Q.06 -.08 .79 0Q.06 .08 0 1Q-.06 .08 -.79 0Q-.06 -.08 0 -1" fill="${c}"/>`;
-const svg=(w,h,title,body,style='',defs='')=>`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img">
-<title>${title}</title><defs>${defs}</defs>
-<style>
-@keyframes breathe{0%,100%{opacity:1}50%{opacity:.32}}
-@keyframes orbit{to{transform:rotate(360deg)}}
-@keyframes travel{to{stroke-dashoffset:-80}}
-${style}
-@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+const write=(name,s)=>writeFileSync('assets/'+name+'.svg',s+'\n');
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const bg='#06090c', ink='#edf8ff', blue='#9bd9ff', teal='#52e2cf', dim='#8aa6b3', hair='#22404a';
+const mono="Consolas,'Liberation Mono',Menlo,'Courier New',monospace";
+const serif="Georgia,'Times New Roman',serif";
+const sans="Arial,'Liberation Sans',Helvetica,sans-serif";
+const text=(x,y,s,col,value,f=mono,more='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${col}" font-family="${f}" ${more}>${esc(value)}</text>`;
+const end='text-anchor="end"', mid='text-anchor="middle"';
+const line=(x,y,u,v,c=hair,w=1)=>`<path d="M${x} ${y}L${u} ${v}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
+const box=(x,y,w,h,c,r=0,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${a}/>`;
+const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+function page(w,h,title,body,style='',defs=''){
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" text-rendering="geometricPrecision" role="img">
+<title>${esc(title)}</title>
+<defs>
+<linearGradient id="ice" x2="1" y2="0"><stop stop-color="${teal}"/><stop offset="1" stop-color="${blue}"/></linearGradient>
+<linearGradient id="border" x2="1" y2=".5"><stop stop-color="#397976"/><stop offset=".47" stop-color="#16393c"/><stop offset="1" stop-color="#255767"/></linearGradient>
+${defs}</defs>
+<style>${style}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+${box(.7,.7,w-1.4,h-1.4,bg,10,'stroke="url(#border)" stroke-width="1.4"')}
 ${body}
 </svg>`;
-// Sample five tapered, heart-shaped leaves into a monospaced grid.
-function tone(x,y){
-  let best=0;
-  for(let i=0;i<5;++i){
-    const a=i*tau/5, u=(x*cos(a)+y*sin(a))*1.22, v=(x*sin(a)-y*cos(a))*1.08;
-    if(v<4 || v>124) continue;
-    const tip=92, r=30, w=Math.abs(u);
-    const edge=v>tip ? r+Math.sqrt(Math.max(0,r*r-(v-tip)**2)) : 60*Math.pow((v-2)/90,1.1);
-    if(v>tip+r || w>edge || (v>tip && w<60-edge)) continue;
-    const d=v>tip? r-Math.hypot(w-r,v-tip):Math.min(edge-w,Math.hypot(w,v-tip)*.95);
-    const vein=w-.024*v;
-    const light=.23+.26*(u<0?1:0)+.14*sin(v*.11+u*.09+i)+.11*sin(w*.21+v*.17);
-    const fine=Math.cos((v-.68*w+.003*w*w)*.59)>.91&&w>3&&v<104;
-    best=Math.max(best,d<3.2?.99:vein<.7?.15:vein<3?.93:fine?.72:light+.24*rand());
-  }
-  if(y>=0&&y<140){
-    const stem=Math.abs(x-(.002*y*y-.135*y));
-    if(stem<4.7-y/75) best=.99;
-    else if(stem<8.5) best=0;
-  }
-  return best;
 }
-const cells=[];
-for(let j=-26;j<=28;j++){
-  let row='';
-  for(let i=-42;i<=42;i++){
-    let t=tone(i*3.15,j*5);
-    row+=t<=0?' ':'..:;=+xX$#@'[Math.min(10,Math.floor(t*11))];
+const label=(x,y,v)=>text(x,y,15,teal,v,mono,'letter-spacing="3.4"');
+const header=(x,y,w,title,note='')=>label(x,y,title)+text(x+w,y,14,dim,note,mono,end)+line(x,y+16,x+w,y+16);
+const {PI,sin,cos,hypot,pow}=Math;
+const tau=2*PI;
+// Project a rotating torus onto a character grid. Each cell keeps its nearest
+// surface sample. A diffuse light and two rim lights choose the visible glyph.
+function torus(t){
+  const w=65,h=34,depth=new Float32Array(w*h).fill(-10);
+  const cells=Array(w*h).fill(' ');
+  const phase=t+.38, a=phase-.38*sin(2*phase), b=.45+t+.19*sin(2*t), ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
+  const ramp='..,:;~-=+!*ox%#@';
+  for(let i=0;i<270;i++){
+    const u=i*tau/270,cu=cos(u),su=sin(u);
+    for(let j=0;j<122;j++){
+      const v=j*tau/122, cv=cos(v), sv=sin(v);
+      const rad=1.73+.73*cv, px=rad*cu, py=rad*su*ca-.73*sv*sa;
+      const z=rad*su*sa+.73*sv*ca, size=11.85*10/(10-z);
+      const x=Math.round(32+size*(px*cb-py*sb)), y=Math.round(16.5+.51*size*(px*sb+py*cb));
+      const idx=x+w*y;
+      if(x<0 || x>=w || y<0 || y>=h || z<=depth[idx])continue;
+      depth[idx]=z;
+      const vx=cu*cv,vy=su*cv*ca-sv*sa;
+      const nx=vx*cb-vy*sb,ny=vx*sb+vy*cb,nz=su*cv*sa+sv*ca;
+      const sun=Math.max(0,-.48*nx-.69*ny+.54*nz);
+      const rim=Math.max(0,.84*nx+.47*ny+.15*nz);
+      const light=.016+.88*sun+.55*rim**3+.25*(1-Math.max(0,nz))**4+.16*sun**12;
+      cells[idx]=ramp[Math.min(ramp.length-1,Math.floor(light*ramp.length))];
+    }
   }
-  let a=row.search(/\S/);if(a<0)continue;
-  row=row.slice(a).trimEnd();
-  cells.push(`<text x="${fx((a-42)*3.15-1.57)}" y="${j*5+1.8}" textLength="${fx(row.length*3.15)}" lengthAdjust="spacingAndGlyphs">${row}</text>`);
+  return many(h,y=>{
+    let row=cells.slice(w*y,w*(y+1)).join('').trimEnd();
+    if(!row)return '';
+    return [...row.matchAll(/\S+/g)].map(({0:s,index:x})=>
+      `<tspan x="${x*5}" y="${+(y*9.8+8).toFixed(1)}" textLength="${s.length*5}" lengthAdjust="spacingAndGlyphs">${s}</tspan>`).join('');
+  });
 }
-const clover=`<g id="clover" xml:space="preserve" style="white-space:pre" font-family="${mono}" font-size="5.55" font-weight="bold">\n${cells.join('\n')}\n</g>`;
-// Orthographic turn with a small pitch and a real edge at quarter turns.
-const spin='@keyframes spin{'+range(49,i=>{
-  const a=tau*i/48, t=a-.42*sin(2*a);
-  return `${fx(100*i/48)}%{transform:scaleX(${fx(cos(t))}) skewY(${fx(Math.atan(.13*sin(t)))}rad)}`;
-})+'}';
-const crestStyle=spin+`
-.wheel{animation:orbit 110s linear infinite}
-.turn{animation:spin 9s linear infinite}
-.ember{animation:breathe 3.5s ease-in-out infinite}
-.cursor{animation:breathe 1.6s ease-in-out infinite}
-@keyframes edge{0%,50%,100%{transform:translateX(0)}25%{transform:translateX(9px)}75%{transform:translateX(-9px)}}
-.edge{animation:edge 9s linear infinite;opacity:.48}
-@keyframes sweep{0%,20%{transform:translateX(-145px)}65%,100%{transform:translateX(165px)}}
-.sweep{transform:translateX(-145px);animation:sweep 6s ease-in-out infinite}`;
-const defs=`<radialGradient id="halo"><stop stop-color="#971b36" stop-opacity=".54"/><stop offset=".62" stop-color="#741024" stop-opacity=".23"/><stop offset="1" stop-color="#390816" stop-opacity="0"/></radialGradient>
-<linearGradient id="blood" gradientUnits="userSpaceOnUse" x1="-80" y1="-110" x2="93" y2="123"><stop stop-color="#ff9b90"/><stop offset=".28" stop-color="#ff475b"/><stop offset=".46" stop-color="#ff7377"/><stop offset=".69" stop-color="#f62243"/><stop offset="1" stop-color="#ff8790"/></linearGradient>
-<linearGradient id="glint"><stop stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".76"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-${clover}<mask id="shine" maskUnits="userSpaceOnUse" x="-152" y="-146" width="312" height="300"><use xlink:href="#clover" fill="white"/></mask>`;
-const crest=circle(0,0,238,'url(#halo)')+
-range(145,i=>{let a=tau*rand(),r=64+rand()*144;return circle(fx(r*cos(a)),fx(r*sin(a)),fx(.25+rand()*.8),i%3?red:white,`opacity="${fx(.17+rand()*.56)}"`)})+
-circle(0,0,149,'none','stroke="#9c404d" stroke-width=".7" opacity=".56"')+
-circle(0,0,141,'none','stroke="#ba5360" stroke-dasharray="1 5" opacity=".54"')+
-`<g class="wheel">`+range(60,i=>path(`M0 -146V-${i%5?151:155}`,'#e45c69',`transform="rotate(${i*6})" opacity="${i%5?.32:.8}"`))+
-range(5,i=>`<g transform="rotate(${72*i+19})">${star(0,-149,i===0?12:7,pink)}</g>`)+`</g>`+
-range(9,i=>{let a=i*tau/9+.2,r=130+rand()*50;return `<g class="ember" style="animation-delay:-${i*.67}s">${star(fx(cos(a)*r),fx(sin(a)*r),fx(2+rand()*5),white)}</g>`})+
-`<g transform="rotate(6)"><g class="edge"><g class="turn"><use xlink:href="#clover" fill="#98182e"/></g></g>
-<g class="turn"><use xlink:href="#clover" fill="url(#blood)"/><g mask="url(#shine)"><rect class="sweep" x="-32" y="-145" width="64" height="295" fill="url(#glint)"/></g></g></g>`+star(0,0,10,white);
-const bg=(w,h)=>box(0,0,w,h,16,ink)+box(.5,.5,w-1,h-1,16,'none','stroke="#39272f"');
-const handle=(x,y)=>path(`M${x} ${y-13}l8 7-8 7`,red,'stroke-width="2.5"')+box(x+12,y-1,10,2,0,red,'class="cursor"')+txt(x+34,y,17,pink,'@the23rdtoaster',mono);
-const name=(x,y,s)=>txt(x,y,s,white,'Tejeshwar <tspan font-style="italic">M</tspan><tspan fill="#ff5363">.</tspan>',serif,'letter-spacing="-2.6"');
-const bio=(x,y)=>txt(x,y,22,white,'AI &amp; Data Science student',sans,'font-weight="600"')+txt(x,y+40,19,muted,'I’m studying how language models can use less')+txt(x,y+67,19,muted,'energy and run faster across languages.');
-let hero=bg(900,370)+`<g transform="translate(703 182)">${crest}</g>`+handle(45,70)+name(40,158,76)+path('M45 189H479','#53313b')+path('M45 189H111',red,'stroke-width="2"')+bio(45,235);
-write('profile',svg(900,370,'Tejeshwar M — AI and Data Science',hero,crestStyle,defs));
-let small=bg(520,590)+`<g transform="translate(260 177)">${crest}</g>`+handle(35,375)+name(30,449,68)+bio(35,492);
-write('profile-small',svg(520,590,'Tejeshwar M — AI and Data Science',small,crestStyle,defs));
-const work=[
-  ['inceptrix','Inceptrix','RESEARCH  /  LANGUAGE MODELS','How much time and energy can speculative decoding save','across languages? Our team’s experiment plan and baselines.',['How much time and energy can speculative','decoding save across languages? Our team’s','experiment plan and baselines.']],
-  ['weatheraus','WeatherAUS','PYTHON  /  SCIKIT-LEARN','Predicting rain in Australia with logistic regression, from','filling gaps in weather records to evaluating a classifier.',['Predicting rain in Australia with logistic','regression, from filling gaps in weather','records to evaluating a classifier.']]
+function hero(small){
+  const W=small?540:1000,H=small?647:372, count=small?72:108;
+  const defs=`<linearGradient id="torus" gradientUnits="userSpaceOnUse" x1="55" y1="24" x2="254" y2="310"><stop stop-color="#cbf4ff"/><stop offset=".33" stop-color="#8cd6ff"/><stop offset=".7" stop-color="#53e2d0"/><stop offset="1" stop-color="#2f94a6"/></linearGradient>
+  <radialGradient id="pool"><stop stop-color="#0d3740" stop-opacity=".48"/><stop offset="1" stop-color="#061821" stop-opacity="0"/></radialGradient>`;
+  const frames=many(count,i=>`<text class="f" style="animation-delay:${(i*6/count).toFixed(5)}s">${torus(i*tau/count)}</text>\n`);
+  const css=`.f{visibility:hidden;animation:show 6s steps(1,end) infinite}.f:first-child{visibility:visible}
+  @keyframes show{0%{visibility:visible}${(100/count).toFixed(6)}%,100%{visibility:hidden}}
+  @keyframes blink{0%,60%,100%{opacity:1}75%,90%{opacity:.12}}.cursor{animation:blink 1.6s infinite}`;
+  const x=small?38:468,y=small?398:113, right=W-40;
+  let body=`<ellipse cx="${small?270:216}" cy="${small?180:192}" rx="205" ry="169" fill="url(#pool)"/>
+  <g transform="translate(${small?'128 33':'57 27'}) scale(${small?.88:1})" font-family="${mono}" font-weight="bold" font-size="8.9" xml:space="preserve" fill="url(#torus)" style="white-space:pre">${frames}</g>`;
+  body+=text(28,38,20,teal,'>')+box(42,38,10,2,teal,0,'class="cursor"')+text(63,38,16,blue,'@the23rdtoaster');
+  body+=text(x-3,y,small?63:72,ink,'Tejeshwar M',serif,'letter-spacing="-2"');
+  body+=text(x,y+39,small?24:26,blue,'AI & Data Science student',serif,'font-style="italic"');
+  body+=line(x,y+65,right,y+65)+line(x,y+65,x+50,y+65,teal,1.8);
+  const rows=[['works in','machine learning · NLP'],['builds','LLM tools · web apps'],['off hours','CTFs · open source'],['works with','Python · C++ · JavaScript']];
+  rows.forEach(([k,v],i)=>{
+    body+=text(x,y+103+i*36,17,dim,k)+text(x+128,y+103+i*36,small?18:19,ink,v);
+  });
+  write(small?'intro-mobile':'intro',page(W,H,'Tejeshwar M · @the23rdtoaster',body,css,defs));
+}
+const featured=[
+  ['speculebot','SpeculeBot','LLM inference',
+   ['When does speculative','decoding save energy for','English, Hindi, Tamil and','code-mixed prompts?'],
+   ['Studying energy use','in multilingual','LLM decoding.'],true],
+  ['ai-docu','AI Docu','Document Q&A',
+   ['Ask questions across PDFs,','notes and spreadsheets.','Answers cite passages from','your uploaded files.'],
+   ['Ask questions and','trace answers back','to your documents.'],false],
+  ['proddit','Proddit','Co-op game',
+   ['Log eco-friendly habits','with a photo. Verified','check-ins restore health','for the whole squad.'],
+   ['Photo check-ins for','green habits keep','your squad alive.'],true]
 ];
-const artCss=`
-@keyframes signal{0%,68%,100%{opacity:.35}18%,36%{opacity:1}}
-@keyframes rain{0%{transform:translate(3px,-10px);opacity:0}30%,70%{opacity:1}100%{transform:translate(-6px,22px);opacity:0}}
-.rain{animation:rain 1.65s linear infinite}
-.wire{animation:travel 6s linear infinite}
-.node{animation:signal 4s ease-in-out infinite}`;
-const viz=i=>{
-  const frame=box(-87,-64,174,128,10,'#1e111a')+
-    range(13,n=>range(9,j=>circle(n*13-78,j*13-52,.8,'#6a3546')));
-  if(!i){
-    const nodes=[[-60,0],[-23,-28],[-23,28],[20,-42],[20,-14],[20,14],[20,42],[61,-14]];
-    const links=[[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[4,7]];
-    return frame+links.map(([i,j])=>path('M'+nodes[i]+'L'+nodes[j],'#91424d','stroke-width="1.5"')).join('')+
-      path('M-60 0L-23 -28L20 -14H61',pink,'stroke-width="2.2" stroke-dasharray="10 70" class="wire"')+
-      nodes.map(([x,y],i)=>box(x-7,y-7,14,14,3,'#321323',`stroke="${i===2||i===3||i===5||i===6?'#a74451':red}" stroke-width="1.8"`)+box(x-4,y-4,8,8,1.5,i===7?white:red,`class="node" style="animation-delay:${[-.2,.4,.4,1,1,1,1,1.6][i]}s"`)).join('');
+function card([id,name,tag,desc,short,linked],m){
+  const w=m?210:328,h=m?172:212,x=m?14:22;
+  let s=text(x,m?41:55,m?29:36,ink,name,serif,'letter-spacing="-1"');
+  if(linked) s+=`<path d="M${w-42} 44l16-16m-15 0h15v15" fill="none" stroke="${teal}" stroke-width="1.8"/>`;
+  s+=text(x,m?70:86,m?13:15,blue,tag,mono);
+  s+=line(x,m?84:102,w-x,m?84:102);
+  (m?short:desc).forEach((str,i)=>{s+=text(x,(m?108:132)+i*(m?22:21.5),m?16:17.5,'#c3d5dc',str,sans)});
+  write(id+(m?'-mobile':''),page(w,h,name,s));
+}
+function skillPanel(m,icons){
+  const labels=['Python','C++','C','Java','JavaScript','HTML','CSS','React','Vite','Node.js','FastAPI','Flask','scikit-learn','TensorFlow','SQLite','Supabase','Git','GitHub','VS Code','Linux'];
+  const w=m?540:1000,cols=m?5:10,h=m?450:248;
+  let s=header(28,34,w-56,'TOOLKIT');
+  icons.forEach((data,i)=>{
+    const x=Math.round(20+(i%cols+.5)*(w-40)/cols),y=72+Math.floor(i/cols)*(m?94:88);
+    const art=data.replace(/<svg[^>]*>/,'').replace(/<\/svg>/,'').trim();
+    s+=`<g transform="translate(${x-23} ${y}) scale(.1796875)" fill="none"><title>${labels[i]}</title>${art}</g>`;
+    s+=text(x,y+67,m?14:13.5,'#b7cbd5',labels[i],sans,mid);
+  });
+  write(m?'kit-mobile':'kit',page(w,h,'Languages, frameworks and tools',s));
+}
+
+const user='the23rdtoaster';
+const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const key=d=>d.toISOString().slice(0,7);
+const monthsOf=date=>Array.from({length:12},(_,i)=>key(new Date(Date.UTC(+date.slice(0,4),+date.slice(5,7)-12+i,1))));
+const languages={py:'Python',js:'JavaScript',jsx:'JavaScript',mjs:'JavaScript',ts:'TypeScript',tsx:'TypeScript',css:'CSS',html:'HTML',java:'Java',rs:'Rust',cpp:'C++',c:'C',go:'Go',rb:'Ruby',sh:'Shell',sql:'SQL',vue:'Vue'};
+function aggregate(data){
+  const period=monthsOf(data.asOf), counts=period.map(()=>0), days=new Set(),totals={};
+  let active=0;
+  for(const repo of data.projects){
+    let any=false;
+    for(const d of repo.commits){
+      const i=period.indexOf(d.slice(0,7));
+      if(i<0)continue;
+      counts[i]++; days.add(d); any=true;
+    }
+    if(any)active++;
+    if(repo.name===user)continue;
+    for(const [path,n] of repo.files){
+      const lang=languages[path.split('.').pop()];
+      if(typeof lang==='string')totals[lang]=(totals[lang]||0)+n;
+    }
   }
-  return frame+range(11,i=>box(-66+i*12,50-[22,16,25,12,21,30,13,16,24,36,29][i],8,[22,16,25,12,21,30,13,16,24,36,29][i],1,'#793044'))+
-    range(9,i=>path(`M${(i-4)*9} 0l-3 9`,pink,`class="rain" style="animation-delay:-${fx((i*1.23)%1.65)}s" stroke-linecap="round" stroke-width="2"`))+
-    '<path d="M-34 -6a14 14 0 1 1 4 -27C-23 -56 13 -56 19 -31C46 -38 54 -6 33 -6Z" fill="#391723" stroke="#ff6670" stroke-width="2.5"/>'+star(44,-40,8,white)+star(-52,10,4,pink);
-};
-for(const [i,[slug,title,tag,l1,l2,mobile]] of work.entries()){
-  for(const m of [false,true]){
-    const w=m?520:900,h=m?254:182,x=m?26:248;
-    const arrow=path(`M${w-58} 54l19-19m-19 0h19v19`,pink,'stroke-width="2.4" stroke-linejoin="round"');
-    const ill=`<g transform="translate(${m?367:122} ${m?72:91}) scale(${m?.72:1})">${viz(i)}</g>`;
-    const body=bg(w,h)+ill+arrow+
-      txt(x,m?38:43,m?13:14,pink,m?tag.split('  /  ')[0]:tag,mono,'letter-spacing="1.6"')+
-      txt(x,m?95:90,m?36:42,white,title,serif,'font-weight="bold" letter-spacing="-1"')+
-      (m?mobile:[l1,l2]).map((v,j)=>txt(x,(m?157:125)+j*(m?31:25),m?21:18,muted,v)).join('');
-    write(slug+(m?'-small':''),svg(w,h,title,body,artCss));
+  const bytes=Object.values(totals).reduce((a,b)=>a+b,0);
+  const mix=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([lang,n])=>[lang,100*n/bytes]);
+  const recent=data.projects.slice().sort((a,b)=>b.push.localeCompare(a.push)).slice(0,5);
+  return {period,counts,days:days.size,active,mix,recent,commits:counts.reduce((a,b)=>a+b,0)};
+}
+function stats(data,m){
+  const {period,counts,days,active,mix,recent,commits}=aggregate(data);
+  const w=m?540:1000, pad=30, h=m?1160:670;
+  const defs=`<linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#80d7ff" stop-opacity=".48"/><stop offset="1" stop-color="#14dbc4" stop-opacity=".06"/></linearGradient>`;
+  const range=period[0].slice(0,4)===period[11].slice(0,4)?period[11].slice(0,4):months[+period[0].slice(5)-1]+' '+period[0].slice(0,4)+' – '+months[+period[11].slice(5)-1]+' '+period[11].slice(0,4);
+  let s=header(pad,40,w-2*pad,'COMMITS',range+'  /  monthly');
+  const nums=[[commits,'commits'],[days,'active days'],[active,'active repos']];
+  if(m){
+    nums.forEach(([n,t],i)=>{
+      const cx=100+170*i;
+      s+=text(cx,118,46,ink,n,serif,mid)+text(cx,146,17,dim,t,mono,mid);
+    });
+  }else{
+    s+=text(30,144,78,ink,commits,serif)+text(32,175,17,blue,'public commits');
+    s+=text(32,211,16,dim,days+' active days')+text(32,237,16,dim,active+' active repos');
+    s+=line(238,84,238,244);
+  }
+  const L=m?40:285,R=w-(m?60:68),Y=m?319:219,high=m?132:124;
+  const ymax=Math.max(4,Math.ceil(Math.max(...counts)/4)*4);
+  const px=i=>+(L+(R-L)*i/11).toFixed(2);
+  for(let j=0;j<=4;j++){
+    const y=Y-high*j/4;
+    s+=line(L,y,R,y,j===0?'#34636b':'#17282f')+text(R+14,y+5,14,dim,ymax*j/4);
+  }
+  const pts=counts.map((n,i)=>[px(i),+(Y-high*n/ymax).toFixed(2)]);
+  let curve='M'+pts[0].join(' ');
+  pts.slice(1).forEach(([x,y],i)=>{
+    const [a,b]=pts[i],mid=+((a+x)/2).toFixed(2);
+    curve+=` C${mid} ${b} ${mid} ${y} ${x} ${y}`;
+  });
+  s+=`<path d="${curve}V${Y}H${L}Z" fill="url(#under)"/><path d="${curve}" stroke="url(#ice)" fill="none" stroke-width="2.4"/>`;
+  pts.forEach(([x,y],i)=>{
+    if(counts[i]>0)s+=dot(x,y,4.8,bg)+dot(x,y,3.1,i<6?teal:blue);
+    if(!m||i%2===0||i===11)s+=text(x,Y+27,m?13:14,dim,months[+period[i].slice(5)-1],mono,mid);
+  });
+  const span=m?480:439, ty=m?413:310;
+  s+=header(30,ty,span,'LEDGER','public GitHub');
+  if(!m)s+=line(500,291,500,592);
+  [[data.stars,'STARS'],[data.repos,'REPOS'],[data.followers,'FOLLOWERS']].forEach(([v,k],i)=>{
+    const x=30+Math.round(span*.355)*i;
+    s+=text(x,ty+84,m?60:56,ink,v,serif)+text(x,ty+111,14,dim,k,mono,'letter-spacing="2"');
+  });
+  s+=text(30,ty+154,14,blue,'LANGUAGES BY SOURCE BYTES',mono,'letter-spacing="1.5"');
+  mix.forEach(([k,n],i)=>{
+    const y=ty+188+i*30;
+    const bx=163,bw=span-205;
+    s+=text(30,y,17,'#c0d8e2',k)+line(bx,y-6,bx+bw,y-6,hair,2)+box(bx,y-8,Math.max(1,bw*n/100),4,'url(#ice)',1)+text(30+span,y,16,dim,n.toFixed(1)+'%',mono,end);
+  });
+  const aliases={
+    [user]:['the23rdtoaster','Profile dashboard'],
+    'whoami':['whoami','Personal introduction'],
+    'WeatherAUS---Logistic-Regression-Analysis':['WeatherAUS','Rain prediction with logistic regression'],
+    'Inceptrix-Prototype-MSD':['Inceptrix-Prototype-MSD','SpeculeBot · multilingual inference'],
+    'Proddit-v2':['Proddit-v2','Co-op conservation game']
+  };
+  const lx=m?30:530,ly=m?771:ty;
+  s+=header(lx,ly,span,'LOG','recent pushes');
+  const clip=(str,n)=>str.length>n?str.slice(0,n-1)+'…':str;
+  recent.forEach(({push,name,summary},i)=>{
+    const y=ly+51+i*(m?60:52),[title,desc]=Object.hasOwn(aliases,name)?aliases[name]:[name,summary||''];
+    if(i===0)s+=box(lx,y-10,7,7,teal,1);
+    s+=text(lx+16,y,m?17:15,dim,push.slice(5).replace('-','.'))+text(lx+83,y,m?19:17,ink,clip(title,32));
+    s+=text(lx+83,y+21,m?16:14.5,dim,clip(desc,40));
+  });
+  s+=line(30,h-46,w-30,h-46);
+  s+=text(30,h-18,m?13:14,dim,'Commits on default branches')+text(w-30,h-18,m?13:14,dim,'excluding forks',mono,end);
+  write(m?'activity-mobile':'activity',page(w,h,'Public GitHub activity · '+range,s,'',defs));
+}
+async function query(endpoint){
+  const headers={Accept:'application/vnd.github+json'};
+  if(process.env.GITHUB_TOKEN)headers.Authorization='Bearer '+process.env.GITHUB_TOKEN;
+  const res=await fetch('https://api.github.com'+endpoint,{headers,signal:AbortSignal.timeout(25000)});
+  if(!res.ok)throw Error('GitHub returned '+res.status+' for '+endpoint);
+  return res.json();
+}
+async function pages(url){
+  let list=[];
+  for(let page=1;;page++){
+    const rows=await query(url+'&per_page=100&page='+page);
+    list=list.concat(rows);
+    if(rows.length<100)return list;
   }
 }
-// Compact stack with small geometric line icons.
-const icons=[
- '<path d="M-11 3h-2q-4 0-4-6t4-6H1v-2H-9v-2q0-5 9-5t9 5v8q0 4-5 4h-9q-5 0-6 4" fill="currentColor"/><circle cx="-4" cy="-14" r="1.4" fill="#100e13"/>',
- '<path d="M0-17L15-9V9L0 17L-15 9V-9Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M0-5a7 7 0 1 0 0 10M2 0h5M4.5-2.5v5M9 0h5M11.5-2.5v5" stroke="currentColor" fill="none" stroke-width="2.2"/>',
- '<path d="M-14-9L0-17 14-9 0-1ZM-14-5L-2 2V16L-14 9ZM2 2L14-5V9L2 16Z" fill="currentColor"/><path d="M-7-13L7-5M7-13L-7-5M-9-2V13M-14 2L-1 10" stroke="#100e13" stroke-width="2"/>',
- '<path d="M-13-4V7M-5-15V-4M-5 1V12M3-12V0M3 5V16M11-7V5" stroke="currentColor" stroke-width="5"/>',
- '<ellipse rx="18" ry="10" transform="rotate(-35)" fill="currentColor"/><ellipse cx="-9" cy="-8" rx="9" ry="6" transform="rotate(16)" fill="#ffc0a4"/><circle r="3" fill="#100e13"/>',
- '<path d="M0-17L17 0 0 17 -17 0Z" fill="currentColor"/><path d="M-7-10L7 4M-2-5V8" stroke="#100e13" stroke-width="2"/><g fill="#100e13"><circle cx="-2" cy="-5" r="3"/><circle cx="7" cy="4" r="3"/><circle cx="-2" cy="8" r="3"/></g>'
-];
-icons[0]+='<g transform="rotate(180)" opacity=".72">'+icons[0]+'</g>';
-for(const m of [false,true]){
- const w=m?520:900,h=m?204:104;
- const stack=['Python','C++','NumPy','pandas','scikit-learn','Git'].map((s,i)=>{
-   let x=m?(i%3+.5)*w/3:(i+.5)*w/6,y=m?(Math.floor(i/3)*98+39):40;
-   return `<g transform="translate(${fx(x)} ${y})" color="${pink}">${icons[i]}</g>`+txt(fx(x),y+39,m?19:17,white,s,mono,'text-anchor="middle"');
- }).join('');
- write(m?'tools-small':'tools',svg(w,h,'Tools and languages',bg(w,h)+stack));
+async function live(){
+  const asOf=new Date().toISOString().slice(0,10);
+  const since=monthsOf(asOf)[0]+'-01T00:00:00Z';
+  const profile=await query('/users/'+user);
+  const all=(await pages('/users/'+user+'/repos?type=owner')).filter(r=>!r.private&&r.owner.login===user);
+  const data={asOf,repos:all.length,stars:0,followers:profile.followers,projects:[]};
+  for(const r of all.filter(r=>!r.fork)){
+    data.stars+=r.stargazers_count;
+    if(!r.size && !r.language && !r.pushed_at)continue;
+    const root='/repos/'+user+'/'+encodeURIComponent(r.name);
+    let commits=[];
+    try{commits=await pages(root+'/commits?author='+user+'&since='+since)}
+    catch(e){if(/returned 409 /.test(e.message))continue;throw e}
+    let files=[];
+    if(r.name!==user && r.language){
+      const tree=await query(root+'/git/trees/'+encodeURIComponent(r.default_branch)+'?recursive=1');
+      if(tree.truncated)throw Error('Incomplete tree for '+r.name);
+      files=tree.tree.filter(f=>f.type==='blob'&&!/(^|\/)(node_modules|vendor|dist|build|\.venv|venv|target)\//.test(f.path)).map(f=>[f.path,f.size]);
+    }
+    data.projects.push({name:r.name,summary:r.language||r.description||'',push:(r.name===user&&commits.length?commits[0].commit.committer.date:r.pushed_at).slice(0,10),files,
+      commits:commits.filter(c=>c.author?.login===user).map(c=>c.commit.author.date.slice(0,10))});
+  }
+  return data;
 }
-let preview=(m)=>['profile','inceptrix','weatheraus','tools'].map(n=>`<img style="display:block;margin-bottom:12px" src="assets/${n}${m?'-small':''}.svg">`).join('');
-if(process.argv.includes('--preview')){
- writeFileSync('preview.html',`<body style="background:#0d1117;margin:0;display:flex;gap:12px"><div>${preview(false)}</div><div>${preview(true)}</div></body>`);
+const has=flag=>process.argv.includes(flag);
+if(has('--art')){
+  for(const m of [false,true]){hero(m);featured.forEach(f=>card(f,m))}
 }
+if(has('--icons')){
+  const refs=JSON.parse(readFileSync('skill-icons.json','utf8'));
+  const icons=[];
+  for(const icon of refs){
+    const obj=await query('/repos/tandpfun/skill-icons/git/blobs/'+icon.sha);
+    if(obj.sha!==icon.sha) throw Error('Icon mismatch');
+    icons.push(Buffer.from(obj.content,'base64').toString('utf8'));
+  }
+  for(const m of [false,true])skillPanel(m,icons);
+}
+if(has('--refresh')){
+  const data=await live();
+  for(const m of [false,true]) stats(data,m);
+}
+

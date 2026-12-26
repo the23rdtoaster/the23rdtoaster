@@ -1,0 +1,82 @@
+[
+  {
+    "name": "Python-Dark.svg",
+    "sha": "dd0e485beea7c2840b65a4817c561b4ee90a2ae6"
+  },
+  {
+    "name": "CPP.svg",
+    "sha": "a5072bfa6671deeb4568eae9f431e6b665ef5132"
+  },
+  {
+    "name": "C.svg",
+    "sha": "c8424704170efeae0e3a2b23d56e0f418bca935a"
+  },
+  {
+    "name": "Java-Dark.svg",
+    "sha": "76187b16e17bb549981fb6290e1e0928defc95b4"
+  },
+  {
+    "name": "JavaScript.svg",
+    "sha": "991e5062abb2d350d4f93db7d227a0cfd206f6f6"
+  },
+  {
+    "name": "HTML.svg",
+    "sha": "1ad9f2436fb12ba4f0c479e8bd8fe474f2e7a88e"
+  },
+  {
+    "name": "CSS.svg",
+    "sha": "ceb0fcb3703ed119bc49b2c2ab612b04e1dc747f"
+  },
+  {
+    "name": "React-Dark.svg",
+    "sha": "9ba319e4bdcfd5756f289f1893ed755c5a1f59ab"
+  },
+  {
+    "name": "Vite-Dark.svg",
+    "sha": "bf96c0350208f617cb540625df2653f2d0627c24"
+  },
+  {
+    "name": "NodeJS-Dark.svg",
+    "sha": "18902f28d7f235f0987e8b458b022ce4c941c879"
+  },
+  {
+    "name": "FastAPI.svg",
+    "sha": "25f39bce82d096c7e5687c0232941a50040002a0"
+  },
+  {
+    "name": "Flask-Dark.svg",
+    "sha": "1155c04de10585c0f642505424087b13e31cb903"
+  },
+  {
+    "name": "ScikitLearn-Dark.svg",
+    "sha": "ea1994a58dd4037c6370f82c5589c8b276578b96"
+  },
+  {
+    "name": "TensorFlow-Dark.svg",
+    "sha": "fe6224a7b54179157573f86d6ecdcbf73ee1d35d"
+  },
+  {
+    "name": "SQLite.svg",
+    "sha": "0a0d23771e856d82ad4501390b6819cdf12f7096"
+  },
+  {
+    "name": "Supabase-Dark.svg",
+    "sha": "670173b9480156004f426072e9b3c588be8aa73a"
+  },
+  {
+    "name": "Git.svg",
+    "sha": "28e85bc8a859f9c9b3c3aaa3f1b08aa4d4a37181"
+  },
+  {
+    "name": "Github-Dark.svg",
+    "sha": "9b71c4590322faa2e252ed12a62bef29263d8081"
+  },
+  {
+    "name": "VSCode-Dark.svg",
+    "sha": "7ce2d44ab4f342a0daccb6d3f1d76d86adf14ff7"
+  },
+  {
+    "name": "Linux-Dark.svg",
+    "sha": "608680d85cb8966cb914920c6db7874624cb6a28"
+  }
+]
