@@ -15,19 +15,23 @@ const end='text-anchor="end"', mid='text-anchor="middle"';
 const line=(x,y,u,v,c=hair,w=1)=>`<path d="M${x} ${y}L${u} ${v}" fill="none" stroke="${c}" stroke-width="${w}"/>`;
 const box=(x,y,w,h,c,r=0,a='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}" ${a}/>`;
 const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-function page(w,h,title,body,style='',defs=''){
+function page(w,h,title,body,style='',defs='',delay=0){
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" text-rendering="geometricPrecision" role="img">
 <title>${esc(title)}</title>
 <defs>
 <linearGradient id="ice" x2="1" y2="0"><stop stop-color="${teal}"/><stop offset="1" stop-color="${blue}"/></linearGradient>
 <linearGradient id="border" x2="1" y2=".5"><stop stop-color="#397976"/><stop offset=".47" stop-color="#16393c"/><stop offset="1" stop-color="#255767"/></linearGradient>
 ${defs}</defs>
-<style>${style}
+<style>
+@keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.panel{animation:appear .48s ease-out ${delay}s backwards}
+${style}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<g class="panel">
 ${box(.7,.7,w-1.4,h-1.4,bg,10,'stroke="url(#border)" stroke-width="1.4"')}
 ${body}
-</svg>`;
+</g></svg>`;
 }
 const label=(x,y,v)=>text(x,y,15,teal,v,mono,'letter-spacing="3.4"');
 const header=(x,y,w,title,note='')=>label(x,y,title)+text(x+w,y,14,dim,note,mono,end)+line(x,y+16,x+w,y+16);
@@ -66,23 +70,27 @@ function torus(t){
   });
 }
 function hero(small){
-  const W=small?540:1000,H=small?647:372, count=small?72:108;
+  const W=small?540:1000,H=small?605:346, count=small?72:108;
   const defs=`<linearGradient id="torus" gradientUnits="userSpaceOnUse" x1="55" y1="24" x2="254" y2="310"><stop stop-color="#cbf4ff"/><stop offset=".33" stop-color="#8cd6ff"/><stop offset=".7" stop-color="#53e2d0"/><stop offset="1" stop-color="#2f94a6"/></linearGradient>
   <radialGradient id="pool"><stop stop-color="#0d3740" stop-opacity=".48"/><stop offset="1" stop-color="#061821" stop-opacity="0"/></radialGradient>`;
   const frames=many(count,i=>`<text class="f" style="animation-delay:${(i*6/count).toFixed(5)}s">${torus(i*tau/count)}</text>\n`);
-  const css=`.f{visibility:hidden;animation:show 6s steps(1,end) infinite}.f:first-child{visibility:visible}
+  const css=`@keyframes wipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .wipe{animation:wipe .88s cubic-bezier(.32,.04,.23,1) backwards;transform-origin:0 0}
+  .f{visibility:hidden;animation:show 6s steps(1,end) infinite}.f:first-child{visibility:visible}
   @keyframes show{0%{visibility:visible}${(100/count).toFixed(6)}%,100%{visibility:hidden}}
   @keyframes blink{0%,60%,100%{opacity:1}75%,90%{opacity:.12}}.cursor{animation:blink 1.6s infinite}`;
-  const x=small?38:468,y=small?398:113, right=W-40;
-  let body=`<ellipse cx="${small?270:216}" cy="${small?180:192}" rx="205" ry="169" fill="url(#pool)"/>
-  <g transform="translate(${small?'128 33':'57 27'}) scale(${small?.88:1})" font-family="${mono}" font-weight="bold" font-size="8.9" xml:space="preserve" fill="url(#torus)" style="white-space:pre">${frames}</g>`;
+  const x=small?38:468,y=small?366:94, right=W-40;
+  let body=`<ellipse cx="${small?270:216}" cy="${small?168:180}" rx="205" ry="169" fill="url(#pool)"/>
+  <g transform="translate(${small?'136 32':'70 28'}) scale(${small?.82:.91})" font-family="${mono}" font-weight="bold" font-size="8.9" xml:space="preserve" fill="url(#torus)" style="white-space:pre">${frames}</g>`;
   body+=text(28,38,20,teal,'>')+box(42,38,10,2,teal,0,'class="cursor"')+text(63,38,16,blue,'@the23rdtoaster');
-  body+=text(x-3,y,small?63:72,ink,'Tejeshwar M',serif,'letter-spacing="-2"');
-  body+=text(x,y+39,small?24:26,blue,'AI & Data Science student',serif,'font-style="italic"');
-  body+=line(x,y+65,right,y+65)+line(x,y+65,x+50,y+65,teal,1.8);
+  body+=text(x-3,y,small?48:54,ink,'Tejeshwar M',"'Times New Roman',Times,serif",'font-weight="400" letter-spacing="-.8" stroke="#06090c" stroke-width=".35"');
+  body+=text(x,y+34,small?22:23,blue,'AI & Data Science student',serif,'font-style="italic"');
+  body+=line(x,y+57,right,y+57)+line(x,y+57,x+50,y+57,teal,1.8);
   const rows=[['works in','machine learning · NLP'],['builds','LLM tools · web apps'],['off hours','CTFs · open source'],['works with','Python · C++ · JavaScript']];
   rows.forEach(([k,v],i)=>{
-    body+=text(x,y+103+i*36,17,dim,k)+text(x+128,y+103+i*36,small?18:19,ink,v);
+    const top=y+93+i*34;
+    body+=`<g transform="translate(${x} ${top})"><clipPath id="strip${i}"><rect class="wipe" style="animation-delay:${.32+i*.15}s" x="0" y="-24" width="${right-x}" height="32"/></clipPath>
+    <g clip-path="url(#strip${i})">${text(0,0,17,dim,k)}${text(128,0,18,ink,v)}</g></g>`;
   });
   write(small?'intro-mobile':'intro',page(W,H,'Tejeshwar M · @the23rdtoaster',body,css,defs));
 }
@@ -98,23 +106,33 @@ const featured=[
    ['Green habits','and photo logs','keep your','squad alive.'],true]
 ];
 function card([id,name,tag,desc,short,linked],m){
-  const w=m?176:328,h=m?192:212,x=m?10:22;
-  let s=text(x,m?36:55,m?26:36,ink,name,serif,'letter-spacing="-1"');
+  const w=m?176:328,h=m?192:205,x=m?10:22;
+  let s=text(x,m?34:51,m?25:33,ink,name,serif,'letter-spacing="-1"');
   if(linked&&!m) s+=`<path d="M${w-42} 44l16-16m-15 0h15v15" fill="none" stroke="${teal}" stroke-width="1.8"/>`;
-  s+=text(x,m?60:86,m?15:15,blue,tag,mono);
-  s+=line(x,m?74:102,w-x,m?74:102);
-  (m?short:desc).forEach((str,i)=>{s+=text(x,(m?99:132)+i*(m?24:21.5),m?19:17.5,'#c3d5dc',str,sans)});
-  write(id+(m?'-mobile':''),page(w,h,name,s));
+  if(id==='ai-docu'){
+    s+=text(w-x,m?29:42,m?13.5:16,teal,'HCLTech',sans,end+' font-weight="600"');
+    if(m){
+      s+=text(x,55,14,blue,tag)+text(x,71,13.5,dim,'(internship)');
+    }else{
+      s+=text(x,81,15,blue,tag)+text(x+118,81,14.5,dim,'(internship)');
+    }
+  }else s+=text(x,m?60:81,15,blue,tag);
+  s+=line(x,m?80:96,w-x,m?80:96);
+  (m?short:desc).forEach((str,i)=>{s+=text(x,(m?104:124)+i*(m?24:21.5),m?18:17,'#c3d5dc',str,sans)});
+  write(id+(m?'-mobile':''),page(w,h,name,s,'','',.08+featured.findIndex(row=>row[0]===id)*.11));
 }
 function skillPanel(m,icons){
-  const labels=['Python','C++','C','Java','JavaScript','HTML','CSS','React','Vite','Node.js','FastAPI','Flask','scikit-learn','TensorFlow','SQLite','Supabase','Git','GitHub','VS Code','Linux'];
-  const w=m?540:1000,cols=m?5:10,h=m?450:248;
+  const labels=["Python","C++","C","Java","JavaScript","HTML","CSS","Bash","Markdown","React","Vite","Node.js","FastAPI","Flask","scikit-learn","TensorFlow","SQLite","PostgreSQL","Supabase","Git","GitHub","VS Code","Linux","PowerShell","npm","Actions","Windows"];
+  const w=m?540:1000,cols=9,h=m?565:296;
   let s=header(28,34,w-56,'TOOLKIT');
   icons.forEach((data,i)=>{
-    const x=Math.round(20+(i%cols+.5)*(w-40)/cols),y=72+Math.floor(i/cols)*(m?94:88);
+    const column=i%cols, row=Math.floor(i/cols);
+    const gridRow=m ? row*2+(column>=5?1:0) : row;
+    const x=m?70+100*(column<5?column:column-4.5):Math.round(20+(column+.5)*(w-40)/cols);
+    const y=70+gridRow*(m?82:76),size=m?43:40;
     const art=data.replace(/<svg[^>]*>/,'').replace(/<\/svg>/,'').trim();
-    s+=`<g transform="translate(${x-23} ${y}) scale(.1796875)" fill="none"><title>${labels[i]}</title>${art}</g>`;
-    s+=text(x,y+67,m?14:13.5,'#b7cbd5',labels[i],sans,mid);
+    s+=`<g style="animation:appear .36s ease-out ${(.12+i*.029).toFixed(3)}s backwards"><g transform="translate(${x-size/2} ${y}) scale(${size/256})" fill="none"><title>${labels[i]}</title>${art}</g>`;
+    s+=text(x,y+size+19,m?14:13.5,'#b7cbd5',labels[i],sans,mid)+'</g>';
   });
   write(m?'kit-mobile':'kit',page(w,h,'Languages, frameworks and tools',s));
 }
@@ -123,7 +141,8 @@ const user='the23rdtoaster';
 const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const key=d=>d.toISOString().slice(0,7);
 const monthsOf=date=>Array.from({length:12},(_,i)=>key(new Date(Date.UTC(+date.slice(0,4),+date.slice(5,7)-12+i,1))));
-const languages={py:'Python',js:'JavaScript',jsx:'JavaScript',mjs:'JavaScript',ts:'TypeScript',tsx:'TypeScript',css:'CSS',html:'HTML',java:'Java',rs:'Rust',cpp:'C++',c:'C',go:'Go',rb:'Ruby',sh:'Shell',sql:'SQL',vue:'Vue'};
+const goals={commits:56,stars:10};
+const languages={md:'Markdown',py:'Python',js:'JavaScript',jsx:'JavaScript',mjs:'JavaScript',ts:'TypeScript',tsx:'TypeScript',css:'CSS',html:'HTML',java:'Java',rs:'Rust',cpp:'C++',c:'C',go:'Go',rb:'Ruby',sh:'Shell',sql:'SQL',vue:'Vue'};
 function aggregate(data){
   const period=monthsOf(data.asOf), counts=period.map(()=>0), days=new Set(),totals={};
   let active=0;
@@ -142,7 +161,7 @@ function aggregate(data){
     }
   }
   const bytes=Object.values(totals).reduce((a,b)=>a+b,0);
-  const mix=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([lang,n])=>[lang,100*n/bytes]);
+  const mix=Object.entries(totals).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([lang,n])=>[lang,100*n/bytes]);
   const recent=data.projects.slice().sort((a,b)=>b.push.localeCompare(a.push)).slice(0,5);
   return {period,counts,days:days.size,active,mix,recent,commits:counts.reduce((a,b)=>a+b,0)};
 }
@@ -152,14 +171,15 @@ function stats(data,m){
   const defs=`<linearGradient id="under" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#80d7ff" stop-opacity=".48"/><stop offset="1" stop-color="#14dbc4" stop-opacity=".06"/></linearGradient>`;
   const range=period[0].slice(0,4)===period[11].slice(0,4)?period[11].slice(0,4):months[+period[0].slice(5)-1]+' '+period[0].slice(0,4)+' – '+months[+period[11].slice(5)-1]+' '+period[11].slice(0,4);
   let s=header(pad,40,w-2*pad,'COMMITS',range+'  /  monthly');
-  const nums=[[commits,'commits'],[days,'active days'],[active,'active repos']];
+  const nums=[[commits+' / '+goals.commits,'commit goal'],[days,'active days'],[active,'active repos']];
   if(m){
     nums.forEach(([n,t],i)=>{
       const cx=100+170*i;
-      s+=text(cx,118,46,ink,n,serif,mid)+text(cx,146,17,dim,t,mono,mid);
+      s+=text(cx,118,i===0?36:44,ink,n,serif,mid)+text(cx,146,17,dim,t,mono,mid);
     });
   }else{
-    s+=text(30,144,78,ink,commits,serif)+text(32,175,17,blue,'public commits');
+    s+=text(30,133,53,ink,commits,serif)+text(32+String(commits).length*30,133,36,blue,'/ '+goals.commits,serif);
+    s+=text(32,165,17,blue,'commit goal')+box(32,180,165,3,hair)+box(32,180,165*Math.min(1,commits/goals.commits),3,'url(#ice)');
     s+=text(32,211,16,dim,days+' active days')+text(32,237,16,dim,active+' active repos');
     s+=line(238,84,238,244);
   }
@@ -184,13 +204,14 @@ function stats(data,m){
   const span=m?480:439, ty=m?413:310;
   s+=header(30,ty,span,'LEDGER','public GitHub');
   if(!m)s+=line(500,291,500,592);
-  [[data.stars,'STARS'],[data.repos,'REPOS'],[data.followers,'FOLLOWERS']].forEach(([v,k],i)=>{
+  [[data.stars,'STAR GOAL'],[data.repos,'REPOS'],[data.followers,'FOLLOWERS']].forEach(([v,k],i)=>{
     const x=30+Math.round(span*.355)*i;
-    s+=text(x,ty+84,m?60:56,ink,v,serif)+text(x,ty+111,14,dim,k,mono,'letter-spacing="2"');
+    s+=text(x,ty+77,m?51:48,ink,v,serif)+text(x,ty+103,14,dim,k,mono,'letter-spacing="1.7"');
+    if(i===0)s+=text(x+String(v).length*27+4,ty+77,32,blue,'/ '+goals.stars,serif);
   });
-  s+=text(30,ty+154,14,blue,'LANGUAGES BY SOURCE BYTES',mono,'letter-spacing="1.5"');
+  s+=text(30,ty+142,14,blue,'LANGUAGES · CODE & DOCS',mono,'letter-spacing="1.5"');
   mix.forEach(([k,n],i)=>{
-    const y=ty+188+i*30;
+    const y=ty+172+i*27;
     const bx=163,bw=span-205;
     s+=text(30,y,17,'#c0d8e2',k)+line(bx,y-6,bx+bw,y-6,hair,2)+box(bx,y-8,Math.max(1,bw*n/100),4,'url(#ice)',1)+text(30+span,y,16,dim,n.toFixed(1)+'%',mono,end);
   });
@@ -212,7 +233,7 @@ function stats(data,m){
   });
   s+=line(30,h-46,w-30,h-46);
   s+=text(30,h-18,m?13:14,dim,'Commits on default branches')+text(w-30,h-18,m?13:14,dim,'excluding forks',mono,end);
-  write(m?'activity-mobile':'activity',page(w,h,'Public GitHub activity · '+range,s,'',defs));
+  write(m?'activity-mobile':'activity',page(w,h,'Public GitHub activity · '+range,s,'',defs,.1));
 }
 async function query(endpoint){
   const headers={Accept:'application/vnd.github+json'};
@@ -243,7 +264,7 @@ async function live(){
     try{commits=await pages(root+'/commits?author='+user+'&since='+since)}
     catch(e){if(/returned 409 /.test(e.message))continue;throw e}
     let files=[];
-    if(r.name!==user && r.language){
+    if(r.name!==user){
       const tree=await query(root+'/git/trees/'+encodeURIComponent(r.default_branch)+'?recursive=1');
       if(tree.truncated)throw Error('Incomplete tree for '+r.name);
       files=tree.tree.filter(f=>f.type==='blob'&&!/(^|\/)(node_modules|vendor|dist|build|\.venv|venv|target)\//.test(f.path)).map(f=>[f.path,f.size]);
@@ -271,4 +292,3 @@ if(has('--refresh')){
   const data=await live();
   for(const m of [false,true]) stats(data,m);
 }
-

@@ -28,6 +28,14 @@
     "sha": "ceb0fcb3703ed119bc49b2c2ab612b04e1dc747f"
   },
   {
+    "name": "Bash-Dark.svg",
+    "sha": "f00218ce91e63854c9ea9a6b80b688223390ef05"
+  },
+  {
+    "name": "Markdown-Dark.svg",
+    "sha": "9a917c0325a2725a4751502c5995eb27336e8998"
+  },
+  {
     "name": "React-Dark.svg",
     "sha": "9ba319e4bdcfd5756f289f1893ed755c5a1f59ab"
   },
@@ -60,6 +68,10 @@
     "sha": "0a0d23771e856d82ad4501390b6819cdf12f7096"
   },
   {
+    "name": "PostgreSQL-Dark.svg",
+    "sha": "b06ed5a0f6c67d8c5ca0132f311c8b81bb0655c3"
+  },
+  {
     "name": "Supabase-Dark.svg",
     "sha": "670173b9480156004f426072e9b3c588be8aa73a"
   },
@@ -78,5 +90,21 @@
   {
     "name": "Linux-Dark.svg",
     "sha": "608680d85cb8966cb914920c6db7874624cb6a28"
+  },
+  {
+    "name": "Powershell-Dark.svg",
+    "sha": "caa4794a8ed4920c4561e7e14911c816b98c5ed6"
+  },
+  {
+    "name": "Npm-Dark.svg",
+    "sha": "f01a3961fe647174ad246a2614eaa23826280851"
+  },
+  {
+    "name": "GithubActions-Dark.svg",
+    "sha": "df434358cd989a79b729a38d4a0b5a80b8133694"
+  },
+  {
+    "name": "Windows-Dark.svg",
+    "sha": "7b7afd8cb7386e2d87b19ea3a516c7ecc5991389"
   }
 ]

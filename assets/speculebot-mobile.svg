@@ -5,8 +5,12 @@
 <linearGradient id="border" x2="1" y2=".5"><stop stop-color="#397976"/><stop offset=".47" stop-color="#16393c"/><stop offset="1" stop-color="#255767"/></linearGradient>
 </defs>
 <style>
+@keyframes appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.panel{animation:appear .48s ease-out 0.08s backwards}
+
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
+<g class="panel">
 <rect x="0.7" y="0.7" width="174.6" height="190.6" rx="10" fill="#06090c" stroke="url(#border)" stroke-width="1.4"/>
-<text x="10" y="36" font-size="26" fill="#edf8ff" font-family="Georgia,'Times New Roman',serif" letter-spacing="-1">SpeculeBot</text><text x="10" y="60" font-size="15" fill="#9bd9ff" font-family="Consolas,'Liberation Mono',Menlo,'Courier New',monospace" >LLM inference</text><path d="M10 74L166 74" fill="none" stroke="#22404a" stroke-width="1"/><text x="10" y="99" font-size="19" fill="#c3d5dc" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" >Energy use in</text><text x="10" y="123" font-size="19" fill="#c3d5dc" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" >multilingual</text><text x="10" y="147" font-size="19" fill="#c3d5dc" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" >language</text><text x="10" y="171" font-size="19" fill="#c3d5dc" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" >models.</text>
-</svg>
+<text x="10" y="34" font-size="25" fill="#edf8ff" font-family="Georgia,'Times New Roman',serif" letter-spacing="-1">SpeculeBot</text><text x="10" y="60" font-size="15" fill="#9bd9ff" font-family="Consolas,'Liberation Mono',Menlo,'Courier New',monospace" >LLM inference</text><path d="M10 80L166 80" fill="none" stroke="#22404a" stroke-width="1"/><text x="10" y="104" font-size="18" fill="#c3d5dc" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" >Energy use in</text><text x="10" y="128" font-size="18" fill="#c3d5dc" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" >multilingual</text><text x="10" y="152" font-size="18" fill="#c3d5dc" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" >language</text><text x="10" y="176" font-size="18" fill="#c3d5dc" font-family="Arial,'Liberation Sans',Helvetica,sans-serif" >models.</text>
+</g></svg>
