@@ -92,7 +92,7 @@ function hero(small){
     body+=`<g transform="translate(${x} ${top})"><clipPath id="strip${i}"><rect class="wipe" style="animation-delay:${.32+i*.15}s" x="0" y="-24" width="${right-x}" height="32"/></clipPath>
     <g clip-path="url(#strip${i})">${text(0,0,17,dim,k)}${text(128,0,18,ink,v)}</g></g>`;
   });
-  write(small?'intro-mobile':'intro',page(W,H,'Tejeshwar M · @the23rdtoaster',body,css,defs));
+  write(small?'ai-systems-mobile':'ai-systems',page(W,H,'Tejeshwar M · @the23rdtoaster',body,css,defs));
 }
 const featured=[
   ['speculebot','SpeculeBot','LLM inference',
