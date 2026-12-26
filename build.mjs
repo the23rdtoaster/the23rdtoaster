@@ -89,21 +89,21 @@ function hero(small){
 const featured=[
   ['speculebot','SpeculeBot','LLM inference',
    ['When does speculative','decoding save energy for','English, Hindi, Tamil and','code-mixed prompts?'],
-   ['Studying energy use','in multilingual','LLM decoding.'],true],
+   ['Energy use in','multilingual','language','models.'],true],
   ['ai-docu','AI Docu','Document Q&A',
    ['Ask questions across PDFs,','notes and spreadsheets.','Answers cite passages from','your uploaded files.'],
-   ['Ask questions and','trace answers back','to your documents.'],false],
+   ['Ask questions.','Find the source','in your files.'],false],
   ['proddit','Proddit','Co-op game',
    ['Log eco-friendly habits','with a photo. Verified','check-ins restore health','for the whole squad.'],
-   ['Photo check-ins for','green habits keep','your squad alive.'],true]
+   ['Green habits','and photo logs','keep your','squad alive.'],true]
 ];
 function card([id,name,tag,desc,short,linked],m){
-  const w=m?210:328,h=m?172:212,x=m?14:22;
-  let s=text(x,m?41:55,m?29:36,ink,name,serif,'letter-spacing="-1"');
-  if(linked) s+=`<path d="M${w-42} 44l16-16m-15 0h15v15" fill="none" stroke="${teal}" stroke-width="1.8"/>`;
-  s+=text(x,m?70:86,m?13:15,blue,tag,mono);
-  s+=line(x,m?84:102,w-x,m?84:102);
-  (m?short:desc).forEach((str,i)=>{s+=text(x,(m?108:132)+i*(m?22:21.5),m?16:17.5,'#c3d5dc',str,sans)});
+  const w=m?176:328,h=m?192:212,x=m?10:22;
+  let s=text(x,m?36:55,m?26:36,ink,name,serif,'letter-spacing="-1"');
+  if(linked&&!m) s+=`<path d="M${w-42} 44l16-16m-15 0h15v15" fill="none" stroke="${teal}" stroke-width="1.8"/>`;
+  s+=text(x,m?60:86,m?15:15,blue,tag,mono);
+  s+=line(x,m?74:102,w-x,m?74:102);
+  (m?short:desc).forEach((str,i)=>{s+=text(x,(m?99:132)+i*(m?24:21.5),m?19:17.5,'#c3d5dc',str,sans)});
   write(id+(m?'-mobile':''),page(w,h,name,s));
 }
 function skillPanel(m,icons){
