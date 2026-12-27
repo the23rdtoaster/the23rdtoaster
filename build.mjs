@@ -37,29 +37,36 @@ const label=(x,y,v)=>text(x,y,15,teal,v,mono,'letter-spacing="3.4"');
 const header=(x,y,w,title,note='')=>label(x,y,title)+text(x+w,y,14,dim,note,mono,end)+line(x,y+16,x+w,y+16);
 const {PI,sin,cos,hypot,pow}=Math;
 const tau=2*PI;
-// Project a rotating torus onto a character grid. Each cell keeps its nearest
-// surface sample. A diffuse light and two rim lights choose the visible glyph.
+// Integrate the rotation speeds from asciiart.eu/animations/ascii-spinning-donut.
+// Start the wobble clock so both modulations integrate to zero across the loop.
+const speedX=2, speedY=1, wobble=true;
+const duration=tau/(.6*speedY), start=4*PI/3;
 function torus(t){
-  const w=65,h=34,depth=new Float32Array(w*h).fill(-10);
-  const cells=Array(w*h).fill(' ');
-  const phase=t+.38, a=phase-.38*sin(2*phase), b=.45+t+.19*sin(2*t), ca=cos(a),sa=sin(a),cb=cos(b),sb=sin(b);
-  const ramp='..,:;~-=+!*ox%#@';
-  for(let i=0;i<270;i++){
-    const u=i*tau/270,cu=cos(u),su=sin(u);
-    for(let j=0;j<122;j++){
-      const v=j*tau/122, cv=cos(v), sv=sin(v);
-      const rad=1.73+.73*cv, px=rad*cu, py=rad*su*ca-.73*sv*sa;
-      const z=rad*su*sa+.73*sv*ca, size=11.85*10/(10-z);
-      const x=Math.round(32+size*(px*cb-py*sb)), y=Math.round(16.5+.51*size*(px*sb+py*cb));
-      const idx=x+w*y;
-      if(x<0 || x>=w || y<0 || y>=h || z<=depth[idx])continue;
-      depth[idx]=z;
-      const vx=cu*cv,vy=su*cv*ca-sv*sa;
-      const nx=vx*cb-vy*sb,ny=vx*sb+vy*cb,nz=su*cv*sa+sv*ca;
-      const sun=Math.max(0,-.48*nx-.69*ny+.54*nz);
-      const rim=Math.max(0,.84*nx+.47*ny+.15*nz);
-      const light=.016+.88*sun+.55*rim**3+.25*(1-Math.max(0,nz))**4+.16*sun**12;
-      cells[idx]=ramp[Math.min(ramp.length-1,Math.floor(light*ramp.length))];
+  const now=start+t;
+  const A=PI/2+.6*speedX*(t+(wobble ? .25*(cos(2*start)-cos(2*now)):0));
+  const B=.6*speedY*(t+(wobble ? .2*(sin(1.5*now)-sin(1.5*start)):0));
+  const cosA=cos(A),sinA=sin(A),cosB=cos(B),sinB=sin(B);
+  const w=65,h=34,thetaSpacing=.07,phiSpacing=.02;
+  const R1=1,R2=2,K2=5,K1=w*K2*3/(8*(R1+R2));
+  const cells=Array(w*h).fill(' '),depth=new Float64Array(w*h);
+  const ramp='.,-~:;=!*#$@';
+  for(let theta=0;theta<tau;theta+=thetaSpacing){
+    const ct=cos(theta),st=sin(theta),circleX=R2+R1*ct,circleY=R1*st;
+    for(let phi=0;phi<tau;phi+=phiSpacing){
+      const cp=cos(phi),sp=sin(phi);
+      const x=circleX*(cosB*cp+sinA*sinB*sp)-circleY*cosA*sinB;
+      const y=circleX*(sinB*cp-sinA*cosB*sp)+circleY*cosA*cosB;
+      const z=K2+cosA*circleX*sp+circleY*sinA,ooz=1/z;
+      const xp=Math.floor(w/2+K1*ooz*x);
+      // The existing SVG cells are 5 units wide and 9.8 units tall.
+      const yp=Math.floor(h/2-K1*ooz*y*5/9.8);
+      if(xp<0||xp>=w||yp<0||yp>=h)continue;
+      const L=cp*ct*sinB-cosA*ct*sp-sinA*st+cosB*(cosA*st-ct*sinA*sp);
+      const idx=xp+w*yp;
+      if(L>0 && ooz>depth[idx]){
+        depth[idx]=ooz;
+        cells[idx]=ramp[Math.floor(L*8)];
+      }
     }
   }
   return many(h,y=>{
@@ -70,13 +77,13 @@ function torus(t){
   });
 }
 function hero(small){
-  const W=small?540:1000,H=small?643:394, count=small?72:108;
+  const W=small?540:1000,H=small?643:394, count=small?126:188;
   const defs=`<linearGradient id="torus" gradientUnits="userSpaceOnUse" x1="55" y1="24" x2="254" y2="310"><stop stop-color="#cbf4ff"/><stop offset=".33" stop-color="#8cd6ff"/><stop offset=".7" stop-color="#53e2d0"/><stop offset="1" stop-color="#2f94a6"/></linearGradient>
   <radialGradient id="pool"><stop stop-color="#0d3740" stop-opacity=".48"/><stop offset="1" stop-color="#061821" stop-opacity="0"/></radialGradient>`;
-  const frames=many(count,i=>`<text class="f" style="animation-delay:${(i*6/count).toFixed(5)}s">${torus(i*tau/count)}</text>\n`);
+  const frames=many(count,i=>`<text class="f" style="animation-delay:${(i*duration/count).toFixed(5)}s">${torus(i*duration/count)}</text>\n`);
   const css=`@keyframes wipe{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   .wipe{animation:wipe .88s cubic-bezier(.32,.04,.23,1) backwards;transform-origin:0 0}
-  .f{visibility:hidden;animation:show 6s steps(1,end) infinite}.f:first-child{visibility:visible}
+  .f{visibility:hidden;animation:show ${duration}s steps(1,end) infinite}.f:first-child{visibility:visible}
   @keyframes show{0%{visibility:visible}${(100/count).toFixed(6)}%,100%{visibility:hidden}}
   @keyframes blink{0%,60%,100%{opacity:1}75%,90%{opacity:.12}}.cursor{animation:blink 1.6s infinite}`;
   const x=small?38:468,y=small?404:118, right=W-40;
